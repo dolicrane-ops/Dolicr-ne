@@ -109,6 +109,7 @@ input[type=date],input[type=time],select{padding:10px;border-radius:8px;border:1
 <div class="card" id="addc">
 <div class="row" style="margin-top:0"><input type="text" id="st" placeholder="Titre (artiste)" style="flex:1 1 100%"></div>
 <div class="row"><input type="number" id="sb" placeholder="BPM" min="40" max="240" style="width:90px"><input type="text" id="sk" placeholder="Note / accordage" style="flex:1"></div>
+<div class="row"><input type="text" id="su" placeholder="Lien Songsterr (https://…)" style="flex:1 1 100%" autocapitalize="off"></div>
 <div class="row"><button class="b p" id="sa" style="width:100%">Ajouter à la setlist</button></div>
 </div>
 </section>
@@ -238,12 +239,20 @@ function render(){
     const b=document.createElement('small');b.textContent=[s.b?s.b+' BPM':'',s.k].filter(Boolean).join(' · ');
     const w=document.createElement('div');w.appendChild(b);n.append(a,w);r.appendChild(n);
     const mk=(t,f)=>{const x=document.createElement('button');x.textContent=t;x.onclick=f;r.appendChild(x)};
+    if(s.u&&/^https?:\/\//i.test(s.u)){const a=document.createElement('a');a.href=s.u;a.target='_blank';a.rel='noopener noreferrer';a.textContent='Tab';a.style.cssText='padding:8px 10px;border:1px solid var(--bd);border-radius:8px;color:var(--ac);text-decoration:none';r.appendChild(a)}
     if(s.b)mk('♩',()=>{setBpm(s.b);document.querySelector('[data-t="met"]').click()});
+    mk('✎',()=>{editS=i;$('#st').value=s.t;$('#sb').value=s.b||'';$('#sk').value=s.k||'';$('#su').value=s.u||'';$('#sa').textContent='Enregistrer';$('#st').scrollIntoView()});
     mk('↑',()=>{if(i>0){[songs[i-1],songs[i]]=[songs[i],songs[i-1]];save();render()}});
     mk('↓',()=>{if(i<songs.length-1){[songs[i+1],songs[i]]=[songs[i],songs[i+1]];save();render()}});
     mk('✕',()=>{songs.splice(i,1);save();render()});
     l.appendChild(r)})}
-$('#sa').onclick=()=>{const t=$('#st').value.trim();if(!t)return;songs.push({t,b:+$('#sb').value||0,k:$('#sk').value.trim()});$('#st').value=$('#sb').value=$('#sk').value='';save();render()};
+let editS=-1;
+$('#sa').onclick=()=>{const t=$('#st').value.trim();if(!t)return;const u=$('#su').value.trim();
+ if(u&&!/^https?:\/\//i.test(u)){$('#su').style.borderColor='var(--ac)';return}
+ $('#su').style.borderColor='';
+ const o={t,b:+$('#sb').value||0,k:$('#sk').value.trim(),u};
+ if(editS>=0&&songs[editS])songs[editS]=o;else songs.push(o);
+ editS=-1;['#st','#sb','#sk','#su'].forEach(x=>$(x).value='');$('#sa').textContent='Ajouter à la setlist';save();render()};
 $('#scene').onclick=()=>{const on=document.body.classList.toggle('scene');$('#addc').classList.toggle('hide',on);$('#scene').textContent=on?'Quitter':'Mode scène'};
 render();
 
