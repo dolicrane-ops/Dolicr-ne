@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Dolicrâne — Boîte à outils</title>
-<meta name="claude:search" content="Appli de poche pour le groupe de reprises rock Dolicrâne. Elle regroupe un métronome avec tap tempo, un accordeur chromatique pour guitare au micro, une setlist de concert avec tempos et mode scène, et un carnet de presets Tone Master Pro par morceau. Style pharmacie rock, fond sombre et rouge.">
+<meta name="claude:search" content="Appli de poche pour le groupe de reprises rock Dolicrâne. Elle regroupe un métronome avec tap tempo, un accordeur chromatique pour guitare au micro, une setlist de concert avec tempos et mode scène, un carnet de presets Tone Master Pro, un agenda de répétitions et concerts avec contacts, et une synchronisation entre les membres du groupe. Style pharmacie rock, fond sombre et rouge.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0c0c0e">
 <link rel="manifest" href="manifest.webmanifest">
@@ -18,8 +18,8 @@ body{margin:0;background:var(--bg);color:var(--tx);font-family:system-ui,-apple-
 header{text-align:center;padding:8px 0 12px}
 h1{margin:0;font-size:26px;letter-spacing:.5px}h1 b{color:var(--ac)}
 .tag{color:var(--mut);font-size:13px;font-style:italic}
-nav{display:flex;gap:6px;margin:10px 0 14px}
-nav button{flex:1;padding:11px 2px;border:1px solid var(--bd);background:var(--sf);color:var(--tx);border-radius:10px;font-size:12.5px}
+nav{display:flex;gap:6px;margin:10px 0 14px;overflow-x:auto}
+nav button{flex:0 0 auto;padding:11px 14px;border:1px solid var(--bd);background:var(--sf);color:var(--tx);border-radius:10px;font-size:14px}
 nav button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
 .card{background:var(--sf);border:1px solid var(--bd);border-radius:14px;padding:16px;margin-bottom:12px}
 .big{font-size:76px;font-weight:700;text-align:center;line-height:1}
@@ -46,17 +46,23 @@ textarea{width:100%;padding:10px;border-radius:8px;border:1px solid var(--bd);ba
 .pre h3{margin:0 0 4px;font-size:17px}.pre h3 span{color:var(--ac);font-size:14px;margin-left:6px}
 .pre p{margin:4px 0;font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere}.pre p.c{color:var(--mut)}
 .mut{color:var(--mut);font-size:13px}
+input[type=date],input[type=time],select{padding:10px;border-radius:8px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);font-size:16px;min-width:0}
+.past{opacity:.55}.lbl{font-size:13px;color:var(--mut);margin:10px 0 4px}
+.b.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+
 </style>
 </head>
 <body>
 <header>
 <h1>DOLI<b>CRÂNE</b></h1>
 <div class="tag">1g de Rock. Sans ordonnance.</div>
+<div class="mut" id="sy" style="cursor:pointer;margin-top:4px">● local</div>
 </header>
 <nav>
 <button data-t="met" class="on">Métronome</button>
 <button data-t="tun">Accordeur</button>
 <button data-t="set">Setlist</button>
+<button data-t="agd">Agenda</button>
 <button data-t="tmp">Presets</button>
 <button data-t="trk">Backing</button>
 </nav>
@@ -133,11 +139,41 @@ textarea{width:100%;padding:10px;border-radius:8px;border:1px solid var(--bd);ba
 </div>
 </section>
 
+<section id="agd" class="hide">
+<div class="card"><strong>Agenda</strong><div id="el"></div><div class="mut" id="ee">Aucun événement pour l’instant.</div></div>
+<div class="card" id="ef">
+<strong>Événement</strong>
+<div class="row" style="margin-top:8px"><select id="et"><option value="r">Répétition</option><option value="c">Concert</option></select><input type="date" id="ed"><input type="time" id="eh"></div>
+<div class="row"><input type="text" id="eti" placeholder="Titre (facultatif)" style="flex:1 1 45%"><input type="text" id="el2" placeholder="Lieu" style="flex:1 1 45%"></div>
+<div id="bco" class="row hide"><input type="time" id="eb" title="Balance"><input type="time" id="ep" title="Passage"><input type="number" id="edu" placeholder="Durée (min)" style="width:120px"></div>
+<div id="bco2" class="mut hide">Balance · Passage · Durée du set</div>
+<div id="bs"><div class="lbl">Morceaux à travailler</div><div id="pks"></div></div>
+<div id="bc" class="hide"><div class="lbl">Contacts du concert</div><div id="pkc"></div></div>
+<textarea id="en" rows="2" placeholder="Notes" style="margin-top:8px"></textarea>
+<div class="row"><button class="b p" id="ea" style="flex:1">Ajouter l’événement</button><button class="b hide" id="ec">Annuler</button></div>
+</div>
+<div class="card"><strong>Contacts</strong><div id="cl"></div><div class="mut" id="ce">Aucun contact.</div>
+<div class="row"><input type="text" id="cn" placeholder="Nom" style="flex:1 1 45%"><input type="text" id="cr" placeholder="Rôle (orga, son, salle…)" style="flex:1 1 45%"></div>
+<div class="row"><input type="text" id="ct" placeholder="Téléphone" inputmode="tel" style="flex:1 1 45%"><input type="text" id="cm" placeholder="E-mail" style="flex:1 1 45%"></div>
+<div class="row"><button class="b p" id="ca" style="flex:1">Enregistrer le contact</button></div>
+<div class="mut">Évite les coordonnées personnelles : seul le code du groupe protège ces données.</div></div>
+</section>
+
+<div id="gate" class="hide" style="position:fixed;inset:0;background:var(--bg);z-index:9;padding:calc(20px + env(safe-area-inset-top,0px)) 16px 20px;overflow:auto">
+<div class="card" style="max-width:520px;margin:6vh auto">
+<h2 style="margin-top:0">Bienvenue chez Dolicrâne</h2>
+<div class="row"><input type="text" id="gn" placeholder="Ton prénom" style="flex:1 1 100%"></div>
+<div class="row"><input type="text" id="gc" placeholder="Code du groupe (16 caractères min.)" style="flex:1 1 100%" autocapitalize="off" autocomplete="off"></div>
+<div class="mut" id="ge" style="color:var(--ac)"></div>
+<div class="row"><button class="b p" id="gb" style="flex:1">Entrer</button></div>
+<div class="row"><button class="b" id="gl" style="flex:1">Continuer sans synchronisation</button></div>
+</div></div>
+
 <script>
 const $=s=>document.querySelector(s);
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
   document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));
-  ['met','tun','set','tmp','trk'].forEach(id=>$('#'+id).classList.toggle('hide',id!==b.dataset.t));
+  ['met','tun','set','agd','tmp','trk'].forEach(id=>$('#'+id).classList.toggle('hide',id!==b.dataset.t));
 });
 
 /* ---------- Métronome ---------- */
@@ -192,7 +228,7 @@ $('#mic').onclick=async()=>{
 /* ---------- Setlist ---------- */
 let songs=[];
 try{songs=JSON.parse(localStorage.getItem('dolicrane-setlist')||'[]')}catch(e){songs=[]}
-function save(){try{localStorage.setItem('dolicrane-setlist',JSON.stringify(songs))}catch(e){}}
+function save(){try{localStorage.setItem('dolicrane-setlist',JSON.stringify(songs))}catch(e){}push('setlist')}
 function render(){
   const l=$('#list');l.innerHTML='';$('#empty').classList.toggle('hide',songs.length>0);
   songs.forEach((s,i)=>{
@@ -224,7 +260,7 @@ const SEED=[
 let pres=null;
 try{const r=localStorage.getItem('dolicrane-presets');pres=r?JSON.parse(r):null}catch(e){pres=null}
 if(!pres)pres=SEED;
-function psave(){try{localStorage.setItem('dolicrane-presets',JSON.stringify(pres))}catch(e){}}
+function psave(){try{localStorage.setItem('dolicrane-presets',JSON.stringify(pres))}catch(e){}push('presets')}
 function prender(){
   const l=$('#plist');l.innerHTML='';
   pres.forEach((p,i)=>{
@@ -271,6 +307,132 @@ $('#tf').onchange=async e=>{
   e.target.value='';trender()};
 (async()=>{const all=await dbDo('readonly',s=>s.getAll());if(Array.isArray(all)){tfiles=all;trender()}})();
 trender();
+/* ---------- Synchronisation (Firebase REST) ---------- */
+const DB='https://dolicrane-ce52c-default-rtdb.europe-west1.firebasedatabase.app';
+const KEYS=['setlist','presets','events','contacts'];
+let CODE='',ME='',es=null,events=[],contacts=[],dirty={},editE=null,editC=null;
+try{CODE=localStorage.getItem('dolicrane-code')||'';ME=localStorage.getItem('dolicrane-me')||'';
+events=JSON.parse(localStorage.getItem('dolicrane-events')||'[]');contacts=JSON.parse(localStorage.getItem('dolicrane-contacts')||'[]');dirty=JSON.parse(localStorage.getItem('dolicrane-dirty')||'{}')}catch(e){}
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const el=(t,x,c)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;if(c)e.className=c;return e};
+function lsave(k){try{localStorage.setItem('dolicrane-'+k,JSON.stringify(ST[k].get()))}catch(e){}}
+const ST={
+ setlist:{get:()=>songs,set:v=>{songs=v;lsave('setlist');render();pickRender()}},
+ presets:{get:()=>pres,set:v=>{pres=v;lsave('presets');prender()}},
+ events:{get:()=>events,set:v=>{events=v;lsave('events');arender()}},
+ contacts:{get:()=>contacts,set:v=>{contacts=v;lsave('contacts');crender()}}};
+function setSt(t){const e=$('#sy');if(e)e.textContent='● '+t}
+function push(k){dirty[k]=1;try{localStorage.setItem('dolicrane-dirty',JSON.stringify(dirty))}catch(e){}flush()}
+async function flush(){
+ if(!CODE)return;
+ for(const k of Object.keys(dirty)){
+  try{const r=await fetch(DB+'/groupes/'+CODE+'/'+k+'.json',{method:'PUT',body:JSON.stringify(JSON.stringify(ST[k].get()))});if(!r.ok)throw 0;delete dirty[k]}
+  catch(e){setSt('hors ligne, modifications en attente');return}}
+ try{localStorage.setItem('dolicrane-dirty',JSON.stringify(dirty))}catch(e){}
+ setSt('synchronisé · '+ME)}
+function incoming(k,val,initial){
+ if(dirty[k])return;
+ if(val==null){if(initial&&ST[k].get().length)push(k);return}
+ let v;try{v=JSON.parse(val)}catch(e){return}
+ if(JSON.stringify(v)===JSON.stringify(ST[k].get()))return;
+ ST[k].set(v)}
+function connect(){
+ if(es){es.close();es=null}
+ if(!CODE){setSt('local');return}
+ setSt('connexion…');
+ try{es=new EventSource(DB+'/groupes/'+CODE+'.json')}catch(e){setSt('local');return}
+ es.addEventListener('put',ev=>{let m;try{m=JSON.parse(ev.data)}catch(e){return}
+  if(m.path==='/'){const d=m.data||{};KEYS.forEach(k=>incoming(k,d[k],true))}
+  else{const k=m.path.slice(1);if(KEYS.includes(k))incoming(k,m.data,false)}});
+ es.onopen=()=>{setSt('synchronisé · '+ME);flush()};
+ es.onerror=()=>setSt(es&&es.readyState===2?'accès refusé (règles Firebase ?)':'hors ligne');}
+function commit(k){lsave(k);push(k);if(k==='events')arender();else crender()}
+
+/* ---------- Agenda ---------- */
+function pickRender(sel){
+ const cur=sel===undefined?new Set([...document.querySelectorAll('#pks input:checked,#pkc input:checked')].map(i=>i.value)):new Set([...(sel&&sel.songs||[]),...(sel&&sel.contacts||[])]);
+ const mk=(box,val,txt)=>{const l=el('label');l.style.display='block';const i=el('input');i.type='checkbox';i.value=val;i.checked=cur.has(val);l.append(i,' '+txt);box.appendChild(l)};
+ $('#pks').innerHTML='';$('#pkc').innerHTML='';
+ songs.forEach(x=>mk($('#pks'),x.t,x.t));
+ contacts.forEach(x=>mk($('#pkc'),x.id,x.n+(x.r?' ('+x.r+')':'')));
+ if(!songs.length)$('#pks').appendChild(el('div','Ajoute d’abord des morceaux à la setlist.','mut'));
+ if(!contacts.length)$('#pkc').appendChild(el('div','Ajoute d’abord un contact ci-dessous.','mut'))}
+function etype(){const c=$('#et').value==='c';$('#bs').classList.toggle('hide',c);$('#bc').classList.toggle('hide',!c);$('#bco').classList.toggle('hide',!c);$('#bco2').classList.toggle('hide',!c)}
+function resetE(){editE=null;['#ed','#eh','#eti','#el2','#en','#eb','#ep','#edu'].forEach(s=>$(s).value='');$('#ea').textContent='Ajouter l’événement';$('#ec').classList.add('hide');pickRender(null);etype()}
+function fmt(d){try{return new Date(d+'T12:00').toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})}catch(e){return d}}
+function ics(ev){
+ const pad=n=>String(n).padStart(2,'0'),h=ev.h||'20:00',dur=ev.type==='c'?(+ev.dur||60):120;
+ const s=new Date(ev.d+'T'+h),e=new Date(s.getTime()+dur*60000);
+ const f=x=>''+x.getFullYear()+pad(x.getMonth()+1)+pad(x.getDate())+'T'+pad(x.getHours())+pad(x.getMinutes())+'00';
+ const q=t=>(t||'').replace(/([,;\\])/g,'\\$1').replace(/\n/g,'\\n');
+ const desc=[ev.bal?'Balance '+ev.bal:'',ev.pas?'Passage '+ev.pas:'',ev.n].filter(Boolean).join(' - ');
+ const txt=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Dolicrane//FR','BEGIN:VEVENT','UID:'+ev.id+'@dolicrane','DTSTAMP:'+new Date().toISOString().replace(/[-:]/g,'').split('.')[0]+'Z','DTSTART:'+f(s),'DTEND:'+f(e),'SUMMARY:'+q((ev.type==='c'?'Concert Dolicrâne':'Répétition Dolicrâne')+(ev.ti?' - '+ev.ti:'')),'LOCATION:'+q(ev.l),'DESCRIPTION:'+q(desc),'END:VEVENT','END:VCALENDAR'].join('\r\n');
+ const a=el('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/calendar'}));a.download='dolicrane-'+ev.d+'.ics';document.body.appendChild(a);a.click();a.remove()}
+function arender(){
+ const l=$('#el');l.innerHTML='';$('#ee').classList.toggle('hide',events.length>0);
+ const today=new Date().toLocaleDateString('sv-SE');
+ const key=a=>a.d+(a.h||'');
+ const up=events.filter(x=>x.d>=today).sort((a,b)=>key(a).localeCompare(key(b))),pa=events.filter(x=>x.d<today).sort((a,b)=>key(b).localeCompare(key(a)));
+ [...up,...pa].forEach(ev=>{
+  const d=el('div','','pre'+(ev.d<today?' past':''));
+  const h=el('h3',(ev.type==='c'?'🎤 Concert':'🥁 Répétition')+(ev.ti?' · '+ev.ti:''));d.appendChild(h);
+  d.appendChild(el('p',fmt(ev.d)+(ev.h?' à '+ev.h:'')+(ev.l?' · '+ev.l:''),'c'));
+  if(ev.type==='c'){const t=[ev.bal?'Balance '+ev.bal:'',ev.pas?'Passage '+ev.pas:'',ev.dur?'Set '+ev.dur+' min':''].filter(Boolean).join(' · ');if(t)d.appendChild(el('p',t))}
+  if(ev.songs&&ev.songs.length)d.appendChild(el('p','Morceaux : '+ev.songs.join(', ')));
+  (ev.contacts||[]).forEach(id=>{const c=contacts.find(x=>x.id===id);if(!c)return;const p=el('p',c.n+(c.r?' ('+c.r+') ':' '));if(c.t){const a=el('a',c.t);a.href='tel:'+c.t.replace(/[^\d+]/g,'');p.appendChild(a)}d.appendChild(p)});
+  if(ev.n)d.appendChild(el('p',ev.n));
+  const R=ev.rsvp||{},g=v=>Object.keys(R).filter(n=>R[n]===v).join(', ')||'–';
+  d.appendChild(el('p','Présents : '+g('oui')+' · Peut-être : '+g('peut')+' · Absents : '+g('non'),'c'));
+  const r=el('div','','row');r.style.justifyContent='flex-start';
+  const mk=(t,f,on)=>{const b=el('button',t,'b'+(on?' on':''));b.onclick=f;r.appendChild(b)};
+  [['oui','Présent'],['peut','Peut-être'],['non','Absent']].forEach(([c,t])=>mk(t,()=>{ev.rsvp=ev.rsvp||{};ev.rsvp[ME||'?']=c;commit('events')},R[ME||'?']===c));
+  mk('📅',()=>ics(ev));
+  mk('Modifier',()=>{editE=ev;$('#et').value=ev.type;$('#ed').value=ev.d;$('#eh').value=ev.h||'';$('#eti').value=ev.ti||'';$('#el2').value=ev.l||'';$('#en').value=ev.n||'';$('#eb').value=ev.bal||'';$('#ep').value=ev.pas||'';$('#edu').value=ev.dur||'';pickRender(ev);etype();$('#ea').textContent='Enregistrer';$('#ec').classList.remove('hide');$('#ef').scrollIntoView()});
+  mk('Supprimer',()=>{events=events.filter(x=>x!==ev);commit('events')});
+  d.appendChild(r);l.appendChild(d)})}
+$('#et').onchange=etype;
+$('#ec').onclick=resetE;
+$('#ea').onclick=()=>{
+ const d=$('#ed').value;if(!d)return;
+ const ev=editE||{id:uid(),rsvp:{}};
+ Object.assign(ev,{type:$('#et').value,ti:$('#eti').value.trim(),d,h:$('#eh').value,l:$('#el2').value.trim(),n:$('#en').value.trim(),bal:$('#eb').value,pas:$('#ep').value,dur:+$('#edu').value||0,
+  songs:[...document.querySelectorAll('#pks input:checked')].map(i=>i.value),contacts:[...document.querySelectorAll('#pkc input:checked')].map(i=>i.value)});
+ if(!editE)events.push(ev);
+ resetE();commit('events')};
+
+/* ---------- Contacts ---------- */
+function crender(){
+ const l=$('#cl');l.innerHTML='';$('#ce').classList.toggle('hide',contacts.length>0);
+ contacts.forEach(c=>{
+  const d=el('div','','pre');d.appendChild(el('h3',c.n+(c.r?' · '+c.r:'')));
+  const p=el('p');if(c.t){const a=el('a',c.t);a.href='tel:'+c.t.replace(/[^\d+]/g,'');p.appendChild(a)}
+  if(c.m){const a=el('a',' '+c.m);a.href='mailto:'+c.m;p.appendChild(a)}d.appendChild(p);
+  const r=el('div','','row');r.style.justifyContent='flex-start';
+  const mk=(t,f)=>{const b=el('button',t,'b');b.onclick=f;r.appendChild(b)};
+  mk('Modifier',()=>{editC=c;$('#cn').value=c.n;$('#cr').value=c.r||'';$('#ct').value=c.t||'';$('#cm').value=c.m||'';$('#ca').textContent='Enregistrer';$('#cn').scrollIntoView()});
+  mk('Supprimer',()=>{contacts=contacts.filter(x=>x!==c);commit('contacts')});
+  d.appendChild(r);l.appendChild(d)});
+ pickRender()}
+$('#ca').onclick=()=>{
+ const n=$('#cn').value.trim();if(!n)return;
+ const c=editC||{id:uid()};Object.assign(c,{n,r:$('#cr').value.trim(),t:$('#ct').value.trim(),m:$('#cm').value.trim()});
+ if(!editC)contacts.push(c);editC=null;['#cn','#cr','#ct','#cm'].forEach(s=>$(s).value='');$('#ca').textContent='Enregistrer le contact';commit('contacts')};
+
+/* ---------- Accueil et démarrage ---------- */
+function gate(show){$('#gate').classList.toggle('hide',!show);if(show){$('#gn').value=ME;$('#gc').value=CODE}}
+function remember(){try{localStorage.setItem('dolicrane-me',ME);localStorage.setItem('dolicrane-code',CODE);localStorage.setItem('dolicrane-gate','1')}catch(e){}}
+$('#gb').onclick=()=>{const n=$('#gn').value.trim(),c=$('#gc').value.trim();
+ if(!n){$('#ge').textContent='Entre ton prénom.';return}
+ if(!/^[A-Za-z0-9_-]{16,}$/.test(c)){$('#ge').textContent='Code : 16 caractères minimum, avec lettres, chiffres, - et _ uniquement.';return}
+ ME=n;CODE=c;remember();$('#ge').textContent='';gate(false);connect()};
+$('#gl').onclick=()=>{ME=$('#gn').value.trim()||ME;CODE='';remember();if(es){es.close();es=null}setSt('local');gate(false)};
+$('#sy').onclick=()=>gate(true);
+document.querySelector('[data-t="agd"]').addEventListener('click',()=>pickRender());
+window.addEventListener('online',flush);
+arender();crender();etype();pickRender(null);
+let seen='';try{seen=localStorage.getItem('dolicrane-gate')||''}catch(e){}
+if(!seen)gate(true);else connect();
+
 if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}
 </script>
 </body>
