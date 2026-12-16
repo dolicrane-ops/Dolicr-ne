@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Dolicrâne — Boîte à outils</title>
+<meta name="claude:search" content="Appli de poche pour le groupe de reprises rock Dolicrâne. Elle regroupe un métronome avec tap tempo, un accordeur chromatique pour guitare au micro, une setlist de concert avec tempos et mode scène, et un carnet de presets Tone Master Pro par morceau. Style pharmacie rock, fond sombre et rouge.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0c0c0e">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<style>
+:root{--bg:#f4f1ea;--sf:#fff;--tx:#141416;--mut:#6b6b73;--ac:#d6201f;--ok:#1f9d55;--bd:#d9d5ca;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0c0c0e;--sf:#18181c;--tx:#f2f0ea;--mut:#9a9aa3;--bd:#2a2a31}}
+:root[data-theme="dark"]{--bg:#0c0c0e;--sf:#18181c;--tx:#f2f0ea;--mut:#9a9aa3;--bd:#2a2a31}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;max-width:560px;margin-inline:auto;padding:12px 14px 40px}
+header{text-align:center;padding:8px 0 12px}
+h1{margin:0;font-size:26px;letter-spacing:.5px}h1 b{color:var(--ac)}
+.tag{color:var(--mut);font-size:13px;font-style:italic}
+nav{display:flex;gap:6px;margin:10px 0 14px}
+nav button{flex:1;padding:11px 2px;border:1px solid var(--bd);background:var(--sf);color:var(--tx);border-radius:10px;font-size:12.5px}
+nav button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+.card{background:var(--sf);border:1px solid var(--bd);border-radius:14px;padding:16px;margin-bottom:12px}
+.big{font-size:76px;font-weight:700;text-align:center;line-height:1}
+.row{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;margin:10px 0}
+button.b{padding:12px 16px;border-radius:10px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);font-size:16px}
+button.p{background:var(--ac);color:#fff;border-color:var(--ac);font-weight:600}
+input[type=range]{width:100%;accent-color:var(--ac)}
+input[type=text],input[type=number]{padding:10px;border-radius:8px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);font-size:16px;min-width:0}
+.dots{display:flex;gap:8px;justify-content:center;margin:12px 0}
+.dots i{width:22px;height:22px;border-radius:50%;background:var(--bd)}.dots i.on{background:var(--ac)}.dots i.on.a{background:var(--ok)}
+.note{font-size:84px;font-weight:700;text-align:center;line-height:1}
+.meter{position:relative;height:16px;background:var(--bd);border-radius:8px;margin:14px 0}
+.meter u{position:absolute;top:-4px;bottom:-4px;left:50%;width:3px;background:var(--mut)}
+.meter s{position:absolute;top:0;height:16px;width:14px;border-radius:8px;background:var(--mut);left:calc(50% - 7px);transition:left .08s}
+.strings{display:flex;gap:6px;justify-content:center}
+.strings span{padding:8px 10px;border:1px solid var(--bd);border-radius:8px;font-size:14px}.strings span.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+.song{display:flex;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--bd)}
+.song:last-child{border:0}.song .n{flex:1;min-width:0}.song .n div:first-child{font-weight:600;overflow-wrap:anywhere}.song small{color:var(--mut)}
+.song button{padding:8px 10px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);border-radius:8px}
+.scene .song{font-size:24px;padding:14px 0}.scene .song button{display:none}
+.hide{display:none}
+textarea{width:100%;padding:10px;border-radius:8px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);font:inherit;font-size:15px;resize:vertical}
+.pre{padding:12px 0;border-bottom:1px solid var(--bd)}.pre:last-child{border:0}
+.pre h3{margin:0 0 4px;font-size:17px}.pre h3 span{color:var(--ac);font-size:14px;margin-left:6px}
+.pre p{margin:4px 0;font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere}.pre p.c{color:var(--mut)}
+.mut{color:var(--mut);font-size:13px}
+</style>
+</head>
+<body>
+<header>
+<h1>DOLI<b>CRÂNE</b></h1>
+<div class="tag">1g de Rock. Sans ordonnance.</div>
+</header>
+<nav>
+<button data-t="met" class="on">Métronome</button>
+<button data-t="tun">Accordeur</button>
+<button data-t="set">Setlist</button>
+<button data-t="tmp">Presets</button>
+<button data-t="trk">Backing</button>
+</nav>
+
+<section id="met">
+<div class="card">
+<div class="big" id="bpmv">120</div>
+<div class="mut" style="text-align:center">BPM</div>
+<input type="range" id="bpm" min="40" max="240" value="120">
+<div class="row">
+<button class="b" data-d="-5">−5</button><button class="b" data-d="-1">−1</button>
+<button class="b" data-d="1">+1</button><button class="b" data-d="5">+5</button>
+</div>
+<div class="dots" id="dots"></div>
+<div class="row">
+<label>Temps <input type="number" id="beats" min="1" max="12" value="4" style="width:70px"></label>
+<button class="b" id="tap">Tap tempo</button>
+</div>
+<div class="row"><button class="b p" id="go" style="min-width:180px;font-size:20px">▶ Démarrer</button></div>
+</div>
+</section>
+
+<section id="tun" class="hide">
+<div class="card">
+<div class="note" id="nn">–</div>
+<div class="mut" style="text-align:center" id="hz">Active le micro puis gratte une corde</div>
+<div class="meter"><u></u><s id="nd"></s></div>
+<div class="mut" style="text-align:center" id="ct">&nbsp;</div>
+<div class="strings" id="strs"></div>
+<div class="row"><button class="b p" id="mic">🎤 Activer le micro</button></div>
+<div class="mut" style="text-align:center">Guitare, accordage standard (E A D G B E). La note la plus proche est détectée automatiquement.</div>
+</div>
+</section>
+
+<section id="set" class="hide">
+<div class="card">
+<div class="row" style="justify-content:space-between;margin-top:0">
+<strong>Ordre du concert</strong>
+<button class="b" id="scene">Mode scène</button>
+</div>
+<div id="list"></div>
+<div class="mut" id="empty">Aucun morceau pour l’instant. Ajoute le premier ci-dessous.</div>
+</div>
+<div class="card" id="addc">
+<div class="row" style="margin-top:0"><input type="text" id="st" placeholder="Titre (artiste)" style="flex:1 1 100%"></div>
+<div class="row"><input type="number" id="sb" placeholder="BPM" min="40" max="240" style="width:90px"><input type="text" id="sk" placeholder="Note / accordage" style="flex:1"></div>
+<div class="row"><button class="b p" id="sa" style="width:100%">Ajouter à la setlist</button></div>
+</div>
+</section>
+
+<section id="trk" class="hide">
+<div class="card">
+<strong>Stems et backing tracks</strong>
+<div class="mut" style="margin:4px 0 8px">Charge tes fichiers audio depuis le téléphone : ils sont gardés dans l’appli, hors ligne.</div>
+<label class="mut"><input type="checkbox" id="lp"> Lire en boucle</label>
+<div id="tl"></div>
+<div class="mut" id="te">Aucun fichier pour l’instant.</div>
+<div class="row"><button class="b p" id="tadd" style="width:100%">+ Ajouter des fichiers audio</button></div>
+<input type="file" id="tf" accept="audio/*" multiple class="hide">
+</div>
+</section>
+
+<section id="tmp" class="hide">
+<div class="card">
+<strong>Carnet de presets Tone Master Pro</strong>
+<div class="mut" style="margin:4px 0 8px">Un mémo par morceau : numéro de preset, chaîne et réglages clés.</div>
+<div id="plist"></div>
+</div>
+<div class="card">
+<div class="row" style="margin-top:0"><input type="text" id="pt" placeholder="Morceau (artiste)" style="flex:1"><input type="number" id="pn" placeholder="N°" min="1" style="width:80px"></div>
+<textarea id="pc" rows="2" placeholder="Chaîne : boost → ampli → IR → delay…"></textarea>
+<textarea id="pk" rows="3" placeholder="Réglages, scènes, remarques" style="margin-top:8px"></textarea>
+<div class="row"><button class="b p" id="pa" style="width:100%">Enregistrer le preset</button></div>
+</div>
+</section>
+
+<script>
+const $=s=>document.querySelector(s);
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));
+  ['met','tun','set','tmp','trk'].forEach(id=>$('#'+id).classList.toggle('hide',id!==b.dataset.t));
+});
+
+/* ---------- Métronome ---------- */
+let ctx,playing=false,bpm=120,beats=4,beat=0,nextT=0,timer,taps=[];
+function setBpm(v){bpm=Math.max(40,Math.min(240,Math.round(v)));$('#bpmv').textContent=bpm;$('#bpm').value=bpm}
+function drawDots(){const d=$('#dots');d.innerHTML='';for(let i=0;i<beats;i++){d.appendChild(document.createElement('i'))}}
+function flash(b){const c=$('#dots').children;for(const e of c){e.className=''}if(c[b])c[b].className='on'+(b===0?' a':'')}
+function click(t,acc){const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=acc?1500:1000;g.gain.setValueAtTime(.7,t);g.gain.exponentialRampToValueAtTime(.001,t+.06);o.connect(g);g.connect(ctx.destination);o.start(t);o.stop(t+.07)}
+function sched(){while(nextT<ctx.currentTime+.15){click(nextT,beat===0);const b=beat;setTimeout(()=>{if(playing)flash(b)},Math.max(0,(nextT-ctx.currentTime)*1000));nextT+=60/bpm;beat=(beat+1)%beats}}
+function start(){ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();ctx.resume();playing=true;beat=0;nextT=ctx.currentTime+.05;sched();timer=setInterval(sched,25);$('#go').textContent='■ Arrêter'}
+function stop(){playing=false;clearInterval(timer);flash(-1);$('#go').textContent='▶ Démarrer'}
+$('#go').onclick=()=>playing?stop():start();
+$('#bpm').oninput=e=>setBpm(+e.target.value);
+document.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>setBpm(bpm+ +b.dataset.d));
+$('#beats').onchange=e=>{beats=Math.max(1,Math.min(12,+e.target.value||4));beat=0;drawDots()};
+$('#tap').onclick=()=>{const n=performance.now();if(taps.length&&n-taps[taps.length-1]>2000)taps=[];taps.push(n);taps=taps.slice(-5);if(taps.length>1){setBpm(60000/((taps[taps.length-1]-taps[0])/(taps.length-1)))}};
+drawDots();
+
+/* ---------- Accordeur ---------- */
+const STR=[['E2',82.41],['A2',110],['D3',146.83],['G3',196],['B3',246.94],['E4',329.63]];
+const NAMES=['Do','Do♯','Ré','Ré♯','Mi','Fa','Fa♯','Sol','Sol♯','La','La♯','Si'];
+STR.forEach(s=>{const e=document.createElement('span');e.textContent=s[0].replace(/\d/,'');e.id='s'+s[0];$('#strs').appendChild(e)});
+let an,buf,raf,micOn=false,stream;
+function detect(b,sr){
+  const n=b.length;let rms=0;for(let i=0;i<n;i++)rms+=b[i]*b[i];if(Math.sqrt(rms/n)<.012)return -1;
+  const lo=Math.floor(sr/400),hi=Math.floor(sr/60),c=new Float32Array(hi+1);let mx=0;
+  for(let l=lo;l<=hi;l++){let s=0;for(let i=0;i<n-l;i++)s+=b[i]*b[i+l];c[l]=s;if(s>mx)mx=s}
+  for(let l=lo+1;l<hi;l++){if(c[l]>.85*mx&&c[l]>=c[l-1]&&c[l]>=c[l+1]){const a=c[l-1],m=c[l],z=c[l+1],d=(a-2*m+z);const sh=d?.5*(a-z)/d:0;return sr/(l+sh)}}
+  return -1}
+function loop(){
+  an.getFloat32TimeDomainData(buf);const f=detect(buf,ctx.sampleRate);
+  if(f>0){
+    let best=STR[0],bc=1e9;STR.forEach(s=>{const c=Math.abs(1200*Math.log2(f/s[1]));if(c<bc){bc=c;best=s}});
+    const midi=Math.round(69+12*Math.log2(f/440)),nm=NAMES[((midi%12)+12)%12],tgt=440*Math.pow(2,(midi-69)/12);
+    const cents=1200*Math.log2(f/tgt);
+    $('#nn').textContent=nm;$('#hz').textContent=f.toFixed(1)+' Hz';
+    $('#ct').textContent=(cents>0?'+':'')+cents.toFixed(0)+' cents';
+    $('#nd').style.left='calc('+(50+Math.max(-50,Math.min(50,cents))*0.9)+'% - 7px)';
+    $('#nd').style.background=Math.abs(cents)<5?'var(--ok)':'var(--ac)';
+    STR.forEach(s=>$('#s'+s[0]).classList.toggle('on',s===best&&bc<150));
+  }
+  raf=requestAnimationFrame(loop)}
+$('#mic').onclick=async()=>{
+  if(micOn){cancelAnimationFrame(raf);stream.getTracks().forEach(t=>t.stop());micOn=false;$('#mic').textContent='🎤 Activer le micro';return}
+  try{
+    stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+    ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();await ctx.resume();
+    an=ctx.createAnalyser();an.fftSize=4096;buf=new Float32Array(an.fftSize);
+    ctx.createMediaStreamSource(stream).connect(an);micOn=true;$('#mic').textContent='⏹ Couper le micro';loop();
+  }catch(e){$('#hz').textContent='Micro refusé ou indisponible'}};
+
+/* ---------- Setlist ---------- */
+let songs=[];
+try{songs=JSON.parse(localStorage.getItem('dolicrane-setlist')||'[]')}catch(e){songs=[]}
+function save(){try{localStorage.setItem('dolicrane-setlist',JSON.stringify(songs))}catch(e){}}
+function render(){
+  const l=$('#list');l.innerHTML='';$('#empty').classList.toggle('hide',songs.length>0);
+  songs.forEach((s,i)=>{
+    const r=document.createElement('div');r.className='song';
+    const n=document.createElement('div');n.className='n';
+    const a=document.createElement('div');a.textContent=(i+1)+'. '+s.t;
+    const b=document.createElement('small');b.textContent=[s.b?s.b+' BPM':'',s.k].filter(Boolean).join(' · ');
+    const w=document.createElement('div');w.appendChild(b);n.append(a,w);r.appendChild(n);
+    const mk=(t,f)=>{const x=document.createElement('button');x.textContent=t;x.onclick=f;r.appendChild(x)};
+    if(s.b)mk('♩',()=>{setBpm(s.b);document.querySelector('[data-t="met"]').click()});
+    mk('↑',()=>{if(i>0){[songs[i-1],songs[i]]=[songs[i],songs[i-1]];save();render()}});
+    mk('↓',()=>{if(i<songs.length-1){[songs[i+1],songs[i]]=[songs[i],songs[i+1]];save();render()}});
+    mk('✕',()=>{songs.splice(i,1);save();render()});
+    l.appendChild(r)})}
+$('#sa').onclick=()=>{const t=$('#st').value.trim();if(!t)return;songs.push({t,b:+$('#sb').value||0,k:$('#sk').value.trim()});$('#st').value=$('#sb').value=$('#sk').value='';save();render()};
+$('#scene').onclick=()=>{const on=document.body.classList.toggle('scene');$('#addc').classList.toggle('hide',on);$('#scene').textContent=on?'Quitter':'Mode scène'};
+render();
+
+/* ---------- Presets TMP ---------- */
+const SEED=[
+{t:'Psycho (Muse)',n:170,c:'Petrol (Diezel VH4 Blue) → IR 4x12 Vintage 30, SIC : None',k:'Scènes Couplet / Pont / Refrain. Le son tient mieux avec le volume de la guitare à 7-8.'},
+{t:'La Nuit Je Mens (Cachemire)',n:172,c:'Grunt Boost → Tangerine RV53 → IR YA MRSH 412 MV30 (Low Cut 100 Hz, High Cut 5500 Hz)',k:'168 BPM, si mineur. Pas de delay sur les rythmiques. RV53 : Gain 45, Volume 54, Treble 70, Middle 77, Bass 36.'},
+{t:'Everlong (Foo Fighters)',n:190,c:'Clean : UK30 Brilliant. Crunch : pédale overdrive → Double Wreck',k:'Crunch : Gain 65, Master 55, Treble 47, Middle 54, Bass 35, Presence 52, Amp Level 27 %, Noise Gate MAX.'},
+{t:'Kids in America (Shaka Ponk)',n:0,c:'Cerberus (synthé), Tremolo, W1 Pitch −12',k:'Tremolo 1/8 à 165 BPM.'},
+{t:'Banquet (Bloc Party)',n:0,c:'Pinions → Deluxe Reverb',k:''},
+{t:'Bombtrack (RATM)',n:0,c:'',k:'Pas de drop D, ni Whammy ni wah.'},
+{t:'The Bitter End (Placebo)',n:0,c:'Ampli iWatt',k:''},
+{t:'Song 2 (Blur)',n:0,c:'',k:''},{t:'The Small Print (Muse)',n:0,c:'',k:''},{t:'Out of the Black (Royal Blood)',n:0,c:'',k:''}];
+let pres=null;
+try{const r=localStorage.getItem('dolicrane-presets');pres=r?JSON.parse(r):null}catch(e){pres=null}
+if(!pres)pres=SEED;
+function psave(){try{localStorage.setItem('dolicrane-presets',JSON.stringify(pres))}catch(e){}}
+function prender(){
+  const l=$('#plist');l.innerHTML='';
+  pres.forEach((p,i)=>{
+    const d=document.createElement('div');d.className='pre';
+    const h=document.createElement('h3');h.textContent=p.t;
+    if(p.n){const s=document.createElement('span');s.textContent='Preset '+p.n;h.appendChild(s)}
+    d.appendChild(h);
+    if(p.c){const x=document.createElement('p');x.className='c';x.textContent=p.c;d.appendChild(x)}
+    if(p.k){const x=document.createElement('p');x.textContent=p.k;d.appendChild(x)}
+    const r=document.createElement('div');r.className='row';r.style.justifyContent='flex-start';
+    const mk=(t,f)=>{const b=document.createElement('button');b.className='b';b.textContent=t;b.onclick=f;r.appendChild(b)};
+    mk('Modifier',()=>{$('#pt').value=p.t;$('#pn').value=p.n||'';$('#pc').value=p.c;$('#pk').value=p.k;pres.splice(i,1);psave();prender();window.scrollTo(0,document.body.scrollHeight)});
+    mk('Supprimer',()=>{pres.splice(i,1);psave();prender()});
+    d.appendChild(r);l.appendChild(d)})}
+$('#pa').onclick=()=>{const t=$('#pt').value.trim();if(!t)return;pres.push({t,n:+$('#pn').value||0,c:$('#pc').value.trim(),k:$('#pk').value.trim()});['#pt','#pn','#pc','#pk'].forEach(s=>$(s).value='');psave();prender()};
+prender();
+
+/* ---------- Backing tracks (IndexedDB) ---------- */
+const dbp=new Promise(res=>{try{const r=indexedDB.open('dolicrane',1);r.onupgradeneeded=()=>r.result.createObjectStore('f',{keyPath:'id',autoIncrement:true});r.onsuccess=()=>res(r.result);r.onerror=()=>res(null)}catch(e){res(null)}});
+async function dbDo(mode,fn){const d=await dbp;if(!d)return null;return new Promise(res=>{try{const t=d.transaction('f',mode);const q=fn(t.objectStore('f'));t.oncomplete=()=>res(q&&q.result!==undefined?q.result:true);t.onerror=()=>res(null)}catch(e){res(null)}})}
+let tfiles=[],turls={};
+function trender(){
+  const l=$('#tl');l.innerHTML='';$('#te').classList.toggle('hide',tfiles.length>0);
+  tfiles.forEach(f=>{
+    const d=document.createElement('div');d.className='pre';
+    const h=document.createElement('h3');h.textContent=f.name;d.appendChild(h);
+    const a=document.createElement('audio');a.controls=true;a.preload='none';a.style.width='100%';
+    turls[f.id]=turls[f.id]||URL.createObjectURL(f.blob);a.src=turls[f.id];
+    a.loop=$('#lp').checked;a.className='tk';
+    a.onplay=()=>document.querySelectorAll('audio.tk').forEach(x=>{if(x!==a)x.pause()});
+    d.appendChild(a);
+    const r=document.createElement('div');r.className='row';r.style.justifyContent='flex-start';
+    const b=document.createElement('button');b.className='b';b.textContent='Supprimer';
+    b.onclick=async()=>{await dbDo('readwrite',s=>s.delete(f.id));tfiles=tfiles.filter(x=>x!==f);trender()};
+    r.appendChild(b);d.appendChild(r);l.appendChild(d)})}
+$('#lp').onchange=()=>document.querySelectorAll('audio.tk').forEach(a=>a.loop=$('#lp').checked);
+$('#tadd').onclick=()=>$('#tf').click();
+$('#tf').onchange=async e=>{
+  for(const file of e.target.files){
+    const o={name:file.name,blob:file};
+    const id=await dbDo('readwrite',s=>s.add(o));
+    tfiles.push({id:typeof id==='number'?id:'tmp'+Math.random(),name:file.name,blob:file});
+  }
+  e.target.value='';trender()};
+(async()=>{const all=await dbDo('readonly',s=>s.getAll());if(Array.isArray(all)){tfiles=all;trender()}})();
+trender();
+if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}
+</script>
+</body>
+</html>

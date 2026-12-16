@@ -1,0 +1,8 @@
+DOLICRÂNE — appli (PWA)
+
+1. Crée un dépôt GitHub public (ex. « dolicrane »), puis envoie-y TOUT le contenu de ce dossier
+   (index.html, manifest.webmanifest, sw.js, dossier icons/) à la racine du dépôt.
+2. Dépôt > Settings > Pages > Source : « Deploy from a branch », branche « main », dossier « / (root) ».
+3. Attends 1 à 2 minutes : l'appli est sur https://TON-PSEUDO.github.io/dolicrane/
+4. Sur Android (Chrome) : menu ⋮ > « Installer l'application ».
+5. APK : va sur https://www.pwabuilder.com, colle l'adresse ci-dessus, puis « Package for stores » > Android.
